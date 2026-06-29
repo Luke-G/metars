@@ -1,11 +1,11 @@
-﻿using System.Net.Http.Json;
-using Metars.Api.Domain.Models;
+using System.Net.Http.Json;
+using Metars.Api.Application.Responses;
 using FluentAssertions;
 using Xunit;
 
 namespace Metars.Tests.Integration;
 
-public class BadWeatherIntegrationTests 
+public class BadWeatherIntegrationTests
     : IClassFixture<CustomWebApplicationFactory<Program>>
 {
     private readonly CustomWebApplicationFactory<Program> _factory;
@@ -20,12 +20,12 @@ public class BadWeatherIntegrationTests
     {
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/api/bad/gust?icaoPrefix=Y");
+        var response = await client.GetAsync("/api/bad/gusts?icaoPrefix=Y");
 
         response.EnsureSuccessStatusCode();
         response.Content.Headers.ContentType!.ToString().Should().Be("application/json; charset=utf-8");
 
-        var metars = await response.Content.ReadFromJsonAsync<List<Metar>>();
+        var metars = await response.Content.ReadFromJsonAsync<List<MetarResponse>>();
 
         metars!.First().StationIcao.Should().Be("YMEN");
         metars!.First().WindGustKnots.Should().Be(32);
